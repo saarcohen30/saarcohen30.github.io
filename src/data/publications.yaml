@@ -27,8 +27,13 @@
 - id: online-house-allocation-subsidy
   title: Online House Allocation with Subsidy
   authors: [Nicholas Teh, Saar Cohen, Karen Frilya Celine, Benjamin Yu, Michael J. Wooldridge]
-  type: working-paper
+  type: conference
+  status: to-appear
+  year: 2027
   date: 2026-08-31
+  venue:
+    name: Proceedings of the 41st AAAI Conference on Artificial Intelligence
+    acronym: AAAI
   themes: [fair-allocation]
   topics: [fair-division, online-algorithms, computational-social-choice, learning-augmented]
   links:
@@ -86,8 +91,13 @@
 - id: online-fair-division-budget-constraints
   title: Online Fair Division with Budget Constraints
   authors: [Saar Cohen, Nicholas Teh, Paul W. Goldberg, Michael J. Wooldridge]
-  type: working-paper
+  type: conference
+  status: to-appear
+  year: 2027
   date: 2026-07-25
+  venue:
+    name: Proceedings of the 41st AAAI Conference on Artificial Intelligence
+    acronym: AAAI
   themes: [fair-allocation]
   topics: [fair-division, online-algorithms, computational-social-choice, learning-augmented]
   links:
