@@ -8,6 +8,8 @@ import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { parse } from 'yaml';
+import { loadPublications, filterYearsOf } from '../src/lib/pubs/index.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const out = mkdtempSync(join(tmpdir(), 'render-test-'));
@@ -16,6 +18,9 @@ const EQUAL = ['Emanuele La Malfa', 'Saar Cohen', 'Gabriele La Malfa'];
 const OTHERS = ['Mickel Liu', 'Christian Schroeder de Witt', 'Natasha Jaques', 'Michael J. Wooldridge'];
 const NOTE = 'These authors contributed equally to this work.';
 const step = (name) => console.log(`  ✔ ${name}`);
+const read = (f) => readFileSync(join(root, 'src/data', f), 'utf8');
+const profile = parse(read('profile.yaml'));
+const pubs = loadPublications(read('publications.yaml'), { topics: Object.keys(profile.topics), themes: profile.themes.map((t) => t.id) });
 
 try {
   execFileSync(join(root, 'node_modules/.bin/astro'), ['build', '--outDir', out], { cwd: root, stdio: 'pipe' });
@@ -32,9 +37,18 @@ try {
   assert.deepEqual(marked(entry), EQUAL, 'listing: exactly the three equal authors are marked, in order');
   assert.ok(entry.includes(NOTE), 'listing: the explanatory note is real text in the entry');
   for (const name of OTHERS) assert.ok(!marked(entry).includes(name));
-  const elsewhere = entries.filter((a) => a !== entry && /class="mark|class="author-note/.test(a));
-  assert.equal(elsewhere.length, 0, 'no other publication shows a marker or note');
-  step('listing: * on the three equal authors only, with the note; other papers unchanged');
+  // Every other entry shows exactly the marks its own record defines: none, unless it has its own
+  // equal-contribution note (so adding such a paper later needs no change here).
+  for (const a of entries) {
+    if (a === entry) continue;
+    const id = a.match(/href="\/publications\/([^/"]+)\/"/)?.[1];
+    const p = pubs.find((x) => x.id === id);
+    const expected = p.authors.filter((au) => au.marks.includes('*')).map((au) => au.name);
+    assert.deepEqual(marked(a), expected, `${id}: marked authors match its record`);
+    if (expected.length === 0) assert.ok(!/class="mark|class="author-note/.test(a), `${id}: shows no marker or note`);
+    else assert.ok(a.includes(NOTE), `${id}: shows the note for its own marked authors`);
+  }
+  step('listing: * on the three equal authors only, with the note; other papers show only what their records define');
 
   // Detail page.
   const detail = page(`publications/${SLUG}/index.html`);
@@ -60,12 +74,35 @@ try {
   step('BibTeX, citation text and JSON-LD keep the author names clean and in order');
 
   // Year filter: every paper with a year exposes it, including working papers (from their date).
-  const wp = entries.find((a) => a.includes(`href="/publications/${SLUG}/"`));
-  assert.match(wp, /data-year="2026"/);
-  const working = entries.filter((a) => /data-types="[^"]*working-paper/.test(a));
-  assert.ok(working.length >= 4 && working.every((a) => /data-year="\d{4}"/.test(a)), 'all working papers carry their year');
-  assert.match(list, /data-facet="year"[\s\S]*?data-value="2026"/);
-  step('working papers expose their year to the year filter');
+  // Expectations come from the canonical data, so adding, accepting or publishing papers through
+  // the CLI never requires editing this test; only a wrong or missing rendered year fails it.
+  const byId = new Map(pubs.map((p) => [p.id, p]));
+  const idOf = (a) => a.match(/href="\/publications\/([^/"]+)\/"/)?.[1];
+  // The value the filter script reads (el.dataset.year); Astro writes an empty value as a bare attribute.
+  const yearAttr = (a) => {
+    const m = a.slice(0, a.indexOf('>')).match(/\sdata-year(?:="([^"]*)")?(?=[\s>]|$)/);
+    return m ? (m[1] ?? '') : undefined;
+  };
+  assert.equal(entries.length, pubs.length, 'the listing renders one entry per publication');
+  for (const a of entries) {
+    const p = byId.get(idOf(a));
+    assert.ok(p, `listing entry ${idOf(a)} corresponds to a publication record`);
+    assert.equal(yearAttr(a), p.displayYear == null ? '' : String(p.displayYear), `${p.id}: data-year matches its record`);
+  }
+  const workingIds = pubs.filter((p) => p.isWorkingPaper).map((p) => p.id).sort();
+  const renderedWorking = entries.filter((a) => /data-types="[^"]*\bworking-paper\b/.test(a));
+  assert.deepEqual(renderedWorking.map(idOf).sort(), workingIds, 'exactly the working papers in the data are rendered as working papers');
+  for (const a of renderedWorking) {
+    const p = byId.get(idOf(a));
+    assert.ok(p.date, `${p.id}: a working paper needs a date to have a year`);
+    assert.equal(yearAttr(a), p.date.slice(0, 4), `${p.id}: working paper carries the year of its date`);
+  }
+  // The year chips are exactly the years papers expose, newest first.
+  const facet = list.slice(list.indexOf('data-facet="year"'), list.indexOf('</div>', list.indexOf('data-facet="year"')));
+  const chips = [...facet.matchAll(/data-value="([^"]*)"/g)].map((m) => m[1]);
+  assert.deepEqual(chips, filterYearsOf(pubs).map(String), 'year filter offers every year a paper exposes, newest first');
+  for (const a of entries) if (yearAttr(a)) assert.ok(chips.includes(yearAttr(a)), `${idOf(a)}: its year ${yearAttr(a)} has a filter chip`);
+  step(`all ${entries.length} papers expose their year (${renderedWorking.length} working papers from their date); year chips ${chips.join(', ')}`);
 } finally {
   rmSync(out, { recursive: true, force: true });
 }
