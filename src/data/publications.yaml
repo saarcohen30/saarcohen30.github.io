@@ -913,10 +913,11 @@
     and a fresh multilingual benchmark are consistent with these predictions. Even with the same
     overall success gap, ensembles can require substantially different numbers of sampled tasks to
     distinguish depending on how their successes overlap. Exploiting this complementarity can
-    outperform selection by individual accuracy. Compared with the closest existing method, ours
-    requires less evidence to confirm its choices while achieving similar average ensemble quality.
-    Finally, realistic benchmarks can enable improved ensemble selection while containing too few
-    tasks to confirm the choices with high confidence.
+    outperform selection by individual accuracy. Compared with the closest existing greedy method,
+    ours needs fewer model evaluations to confirm its choices and reaches more confidence decisions
+    within finite evaluation budgets, while producing comparable ensembles. Finally, realistic
+    benchmarks can enable improved ensemble selection while containing too few tasks to confirm the
+    choices with high confidence.
 
 - id: online-learning-social-distance-games-migration-costs
   title: Online Learning in Social Distance Games with Migration Costs
