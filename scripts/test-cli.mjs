@@ -124,6 +124,30 @@ try {
   assert.equal(cond.featured, undefined);
   step('add-pub records a conditionally accepted journal paper');
 
+  // add-pub: a conference paper accepted before anything is public (no arXiv id, PDF, DOI or link),
+  // with equal contribution and a presentation type.
+  const early = () => parse(readFileSync(file, 'utf8')).find((p) => p.id === 'cli-early-paper');
+  run('add-publication.mjs', ['', 'An Early Accepted Zebra Paper', 'Saar Cohen, Jane Doe, John Roe', 'y', '1, 2', '4', '1', '2027', '15th International Conference on Learning Representations', '', '', '2', '4', '', '', '', '', '', 'n', '', '', 'n', 'cli-early-paper', 'y']);
+  assert.deepEqual(early(), {
+    id: 'cli-early-paper', title: 'An Early Accepted Zebra Paper', authors: ['Saar Cohen', 'Jane Doe', 'John Roe'],
+    authorNotes: [{ type: 'equal-contribution', authors: ['Saar Cohen', 'Jane Doe'] }],
+    type: 'conference', status: 'to-appear', presentation: 'spotlight', year: 2027,
+    venue: { name: '15th International Conference on Learning Representations', acronym: 'ICLR' },
+  });
+  step('add-pub records an accepted conference paper with nothing public yet (nothing invented)');
+
+  // Later: OpenReview and PDF links (Other → All links), the abstract, the presentation type, then
+  // Published with the official page, and the DOI.
+  run('update-publication.mjs', ['early zebra', 'y', '13', '5', '', '', '', '', '', 'y', 'https://example.org/final.pdf', 'https://openreview.net/forum?id=abc', '', '', '', '', '', '13', '1', 'We study zebras.', '4', '1', '4', '14', 'y']);
+  assert.deepEqual(early().links, { pdf: 'https://example.org/final.pdf', openreview: 'https://openreview.net/forum?id=abc' });
+  assert.equal(early().abstract, 'We study zebras.');
+  assert.equal(early().presentation, 'oral');
+  run('update-publication.mjs', ['early zebra', 'y', '1', '6', '', 'https://example.org/proceedings', '6', '10.1234/zebra', '14', 'y']);
+  assert.equal(early().status, undefined, 'published is the default');
+  assert.deepEqual(early().links, { paper: 'https://example.org/proceedings', pdf: 'https://example.org/final.pdf', doi: '10.1234/zebra', openreview: 'https://openreview.net/forum?id=abc' });
+  assert.deepEqual(early().authorNotes, [{ type: 'equal-contribution', authors: ['Saar Cohen', 'Jane Doe'] }]);
+  step('update-pub later adds its PDF, OpenReview link, abstract, presentation, official page and DOI');
+
   // Declining the preview writes nothing.
   const before = readFileSync(file, 'utf8');
   run('update-publication.mjs', ['test paper flows', 'y', '10', 'https://example.org/slides', '14', 'n']);

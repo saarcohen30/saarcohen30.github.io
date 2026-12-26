@@ -2,6 +2,7 @@
 // Part of `npm test`: one synthetic paper is taken through its whole life — working paper → under
 // review → accepted with minor revisions → accepted (to appear) → published — and the site is
 // rebuilt from a temporary copy of the data at each stage (the real data file is never changed).
+// One more stage is an accepted paper with nothing public yet: no abstract, PDF, arXiv id, DOI or link.
 // The paper's year is one past the newest year in the real data, so every run also checks that a
 // brand-new year is introduced correctly (year group, ordering, filter chip). All expectations are
 // derived from the data, never from today's publication counts.
@@ -34,6 +35,7 @@ const STAGES = [
   { name: 'Under review', yaml: `  status: under-review\n`, stage: 'review', section: 'ur-h', types: [], year: '', tag: null },
   { name: 'Accepted with Minor Revisions', yaml: `  type: journal\n  status: accepted-minor-revisions\n  year: ${NEW}\n${venue(JOURNAL)}`, stage: 'conditional', section: 'pub-h', types: ['journal'], year: NEW, tag: 'Accepted with Minor Revisions', venue: JOURNAL },
   { name: 'Accepted / To Appear', yaml: `  type: conference\n  status: to-appear\n  year: ${NEW}\n  date: ${NEW}-01-15\n${venue(VENUE)}${arxiv}`, stage: 'accepted', section: 'pub-h', types: ['conference'], year: NEW, tag: 'To Appear', venue: VENUE },
+  { name: 'Accepted, nothing public yet', yaml: `  type: conference\n  status: to-appear\n  presentation: oral\n  year: ${NEW}\n${venue(VENUE)}`, stage: 'accepted', section: 'pub-h', types: ['conference'], year: NEW, tag: 'To Appear', venue: VENUE, bare: true },
   { name: 'Published', yaml: `  type: conference\n  year: ${NEW}\n  date: ${NEW}-01-15\n${venue(VENUE)}${arxiv}`, stage: 'accepted', section: 'pub-h', types: ['conference'], year: NEW, tag: null, venue: VENUE },
 ];
 
@@ -108,6 +110,21 @@ try {
     const detail = readFileSync(join(out, `publications/${ID}/index.html`), 'utf8');
     assert.ok(detail.includes('A Paper Through Its Whole Life (Test Fixture)'), `${s.name}: paper page`);
     if (s.stage === 'conditional') assert.ok(!/citation_title/.test(detail), `${s.name}: no Scholar tags before final acceptance`);
+    if (s.bare) {
+      // No link chips, abstract section or toggle, empty targets or placeholders; still citable.
+      const main = detail.slice(detail.indexOf('<article'), detail.indexOf('</article>'));
+      for (const [where, html] of [['listing', article], ['paper page', main]]) {
+        assert.ok(!/class="chip|class="links/.test(html), `${s.name}: ${where} has no link chips`);
+        assert.ok(!/href=""|href="#"|href(?=[\s>])|undefined|null|\bTBA\b/.test(html), `${s.name}: ${where} has no broken link or placeholder`);
+        assert.ok(!/id="abs-|aria-controls="abs-/.test(html), `${s.name}: ${where} has no empty abstract`);
+        assert.match(html, /data-presentation="oral"/, `${s.name}: ${where} shows Oral`);
+        assert.ok(html.includes(`(${VENUE.acronym}), ${NEW}. To appear.`), `${s.name}: ${where} citation`);
+        const bib = html.match(/@inproceedings\{[\s\S]*?\n\}/)[0];
+        assert.match(bib, /note\s+= \{To appear\}/);
+        assert.ok(!/\b(doi|url|eprint|pages)\s+=/.test(bib), `${s.name}: BibTeX invents nothing`);
+      }
+      assert.ok(!/citation_(pdf_url|doi|arxiv_id)/.test(detail), `${s.name}: no Scholar tags for missing files`);
+    }
     if (s.name === 'Published') assert.match(detail, /<meta name="citation_conference_title" content="Proceedings of the Test Conference/);
     step(`${s.name}: ${s.section}, stage ${s.stage}, year "${s.year}"${s.tag ? `, [${s.tag}]` : ''}; filters and chips follow the data`);
   }

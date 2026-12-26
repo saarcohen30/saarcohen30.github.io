@@ -103,6 +103,25 @@ Nothing is written unless you type **y**.
 The paper keeps its web address (`/publications/<id>/`) through all of these, and its arXiv link stays on it.
 An arXiv link never makes a paper a Working Paper by itself.
 
+### Accepted, but no PDF yet
+
+An accepted paper needs only its title, authors, year and venue. Nothing has to be public.
+
+1. `npm run add-pub` (nothing after it), press Enter at the lookup question, and type the title and authors.
+2. Status → **Accepted / To Appear**, then the venue questions. Presentation: **Unknown** until you know it.
+3. Press Enter at every link you do not have. For an OpenReview page, answer **y** to "Add more links".
+   Link an OpenReview page only if it opens when you are signed out.
+
+Then, as things become available, with `npm run update-pub`:
+
+| To add | Choose |
+|---|---|
+| arXiv version | 5) arXiv |
+| PDF or OpenReview link | 13) Other → 5) All links → **y** to "Add more links" |
+| Abstract | 13) Other → 1) Abstract (paste it as **one line**; line breaks copied from a PDF would be read as separate answers) |
+| Oral / Spotlight / Poster | 4) Presentation |
+| Proceedings are out | 1) Status → 6) Published (asks for the DOI and the official page) |
+
 ### Advanced shortcuts
 
 - `npm run update-pub -- "budget constraints"` starts with a search.

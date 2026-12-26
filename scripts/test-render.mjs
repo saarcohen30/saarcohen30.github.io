@@ -73,6 +73,25 @@ try {
   assert.ok(cite, 'the citation text lists all seven names, clean and in order');
   step('BibTeX, citation text and JSON-LD keep the author names clean and in order');
 
+  // Every paper page: exactly the authors its record designates are marked and named in the spoken
+  // note, and the marks never reach citation tags, JSON-LD or BibTeX. Any number of papers may have notes.
+  let withNotes = 0;
+  for (const p of pubs) {
+    const html = page(`publications/${p.id}/index.html`);
+    const top = html.slice(html.indexOf('<header class="head"'), html.indexOf('</header>', html.indexOf('<header class="head"')));
+    const names = p.authors.map((a) => a.name);
+    const expected = p.authorNotes.flatMap((n) => n.authors);
+    assert.deepEqual(marked(top), expected, `${p.id}: paper page marks exactly the designated authors`);
+    assert.equal(top.includes(NOTE), expected.length > 0, `${p.id}: the note appears only with marks`);
+    for (const n of p.authorNotes) assert.ok(top.includes(n.spoken), `${p.id}: spoken note names the authors`);
+    const article = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1])).find((x) => x['@type'] === 'ScholarlyArticle');
+    assert.deepEqual(article.author.map((a) => a.name), names, `${p.id}: JSON-LD authors, clean and in order`);
+    if (p.isAccepted) assert.deepEqual([...html.matchAll(/name="citation_author" content="([^"]*)"/g)].map((m) => m[1]), names, `${p.id}: Scholar authors, clean and in order`);
+    if (!p.bibtex) assert.ok(bib.includes(`{${names.join(' and ')}}`), `${p.id}: BibTeX authors, clean and in order`);
+    if (expected.length) withNotes++;
+  }
+  step(`all paper pages: marks, notes and exported author names match the records (${withNotes} with equal contribution)`);
+
   // Year filter: every paper with a year exposes it, including working papers (from their date).
   // Expectations come from the canonical data, so adding, accepting or publishing papers through
   // the CLI never requires editing this test; only a wrong or missing rendered year fails it.
