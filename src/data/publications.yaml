@@ -42,24 +42,22 @@
   links:
     arxiv: "2609.29691"
   abstract: >-
-    House allocation is a fundamental problem in which each agent is assigned exactly one house.
-    While the classical model assumes that all houses are available before the allocation is
-    computed, many practical settings require decisions to be made as houses become available over
-    time. We introduce the online house allocation problem, where houses arrive sequentially and the
-    algorithm must maintain an allocation without knowledge of future arrivals. Unlike online fair
-    division, the one-house-per-agent constraint makes recourse an inherent part of the problem, as
-    accepting a newly arrived house may require reassigning previously allocated houses. We study
-    online house allocation under subsidy-based fairness, where monetary subsidies eliminate envy
-    among agents. We show that envy-freeability can always be maintained online using bounded
-    recourse and that reassignment chains of length linear in the number of agents are unavoidable
-    in the worst case. In contrast, minimizing the total subsidy is fundamentally harder: no
-    deterministic online algorithm against an adaptive adversary, and no randomized online algorithm
-    against a non-adaptive adversary, admits a bounded competitive ratio, even for two agents and
-    four houses. We complement these impossibilities by showing that exact online subsidy
-    minimization is possible whenever there is at most one extra house beyond the number of agents,
-    and that this guarantee is best possible with respect to the number of extra houses. Finally, we
-    develop learning-augmented algorithms that recover the offline optimum under accurate
-    predictions while providing explicit robustness guarantees when predictions are inaccurate.
+    House allocation is a fundamental problem in which each agent receives exactly one house. While
+    the classical model assumes that all houses are available from the outset, in many applications
+    houses become available over time, and decisions cannot wait until all of them are known. We
+    initiate the study of online house allocation, where houses arrive one at a time and the
+    algorithm maintains an allocation without knowledge of future arrivals. Since each agent holds a
+    single house, accepting a new house may require passing previously allocated houses along a
+    chain of agents, so recourse is an inherent part of the problem. We focus on fairness via
+    monetary subsidies. We show that an allocation that can be made envy-free with subsidies can
+    always be maintained using chains of length at most the number of agents n, and that chains of
+    length linear in n are unavoidable, even for randomized algorithms. By contrast, no online
+    algorithm has a bounded competitive ratio for the total subsidy, even with two agents and four
+    houses. On the positive side, the minimum subsidy can be attained exactly whenever there is at
+    most one more house than agents, and for identical utilities the optimal additive loss of
+    deterministic algorithms is exactly (n−1)²/n. Finally, we design learning-augmented algorithms
+    that attain the offline optimum under correct predictions and whose additional subsidy is
+    bounded in terms of the prediction error.
 
 - id: online-fair-division-oblivious-adversary
   title: Online Fair Division under an Oblivious Adversary
@@ -120,21 +118,22 @@
   links:
     arxiv: "2607.23310"
   abstract: >-
-    We study an online variant of discrete fair division under generalized assignment budget
-    constraints. Goods arrive one at a time and must be assigned irrevocably to a feasible agent or
-    to charity, which holds all unallocated goods, while fairness is evaluated only against
-    budget-feasible subsets of every recipient's bundle. We first show that, without additional
-    structure, no deterministic online algorithm can guarantee any fixed approximation to feasible
-    envy-freeness, even in highly symmetric instances. We then identify bounded density spread as a
-    structural condition that restores meaningful guarantees, obtaining approximation algorithms for
-    arbitrary item sizes and showing that, under common valuations and sufficiently small goods,
-    these guarantees can be strengthened to an optimal deterministic frontier. We further study
-    resource augmentation, where the online algorithm is allowed slightly larger budgets than the
-    fairness benchmark, and characterize the resulting improvement in the achievable guarantees.
-    Finally, we develop a learning-augmented framework based on predicting joint value-size types,
-    proving consistency under perfect predictions, robustness to prediction error, and showing that
-    separate predictions of value and size marginals are insufficient to recover strong fairness
-    guarantees.
+    We study online fair division under budget constraints, where each good has a value and a size
+    for each agent. Indivisible goods arrive one at a time and must be assigned irrevocably to an
+    agent with sufficient remaining budget or to a special recipient called charity, which holds all
+    unallocated goods. An allocation is feasibly envy-free if every agent values her own bundle at
+    least as much as any subset of another agent's bundle or of the charity bundle that fits within
+    her budget. We show that no deterministic online algorithm can guarantee a positive constant
+    approximation of feasible envy-freeness, even up to a fixed number of goods and with only two
+    agents having identical valuations and uniform sizes. Under common valuations, a simple greedy
+    algorithm guarantees 1/Γ-approximate feasible envy-freeness up to one good, where Γ is the
+    maximum ratio of positive values per unit of size among goods individually feasible for the same
+    agent. For common valuations and sizes, unit budgets, and a known upper bound on Γ, a threshold
+    algorithm achieves the optimal limiting approximation factor as goods become small. We also
+    quantify the benefits of resource augmentation, where the algorithm may use larger budgets.
+    Finally, predicting the number of goods of each joint value and size profile yields guarantees
+    that degrade gracefully with prediction error, whereas separate predictions of values and sizes
+    cannot deterministically guarantee feasible envy-freeness up to any fixed number of goods.
 
 # ── Under review / revision ──────────────────────────────────────────────────
 # Source: "Under Review / Revision" section of the public CV (files/pdf/CV - Saar Cohen.pdf).
