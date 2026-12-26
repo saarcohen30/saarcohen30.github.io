@@ -27,8 +27,11 @@
 - id: online-house-allocation-subsidy
   title: Online House Allocation with Subsidy
   authors: [Nicholas Teh, Saar Cohen, Karen Frilya Celine, Benjamin Yu, Michael J. Wooldridge]
+  authorNotes:
+    - { type: equal-contribution, authors: [Nicholas Teh, Saar Cohen] }
   type: conference
   status: to-appear
+  presentation: oral
   year: 2027
   date: 2026-08-31
   venue:
@@ -59,40 +62,54 @@
     predictions while providing explicit robustness guarantees when predictions are inaccurate.
 
 - id: online-fair-division-oblivious-adversary
-  title: Online Fair Division Against an Oblivious Adversary
-  authors: [Saar Cohen, Nicholas Teh, Michael Wooldridge]
-  type: working-paper
+  title: Online Fair Division under an Oblivious Adversary
+  authors: [Saar Cohen, Nicholas Teh, Michael J. Wooldridge]
+  authorNotes:
+    - { type: equal-contribution, authors: [Saar Cohen, Nicholas Teh] }
+  type: conference
+  status: to-appear
+  presentation: oral
+  year: 2027
   date: 2026-09-23
+  venue:
+    name: Proceedings of the 26th International Conference on Autonomous Agents and Multiagent Systems
+    acronym: AAMAS
   themes: [fair-allocation]
   topics: [fair-division, online-algorithms, computational-social-choice]
   links:
     arxiv: "2609.28333"
   abstract: >-
-    We study the online allocation of indivisible goods among n agents, where each good must be
-    allocated immediately and irrevocably upon arrival. Against an adaptive adversary, Neoh and Teh
-    [2026] proved that no algorithm can guarantee a positive approximation to proportionality up to
-    one good (PROP1) that is independent of the number of goods, and the same holds for
-    proportionality up to k goods (PROPk) for any fixed k. We instead consider an oblivious
-    adversary, which fixes the input in advance. Choo et al. [2026] showed that the uniformly random
-    allocation returns a Θ(1/log(n/δ))-PROP1 allocation with probability at least 1−δ. We improve
-    this to Ω(1/log log(n/δ)); our algorithm does not take δ as input, so the same algorithm
-    achieves this bound for every δ ∈ (0,1). Moreover, with the same probability, a variant of our
-    algorithm gives every agent almost her bundle, and even without adding any good when no single
-    good is too valuable relative to this share. In contrast, for envy-freeness up to one good
-    (EF1), we show that, for every α ∈ (0,1], every randomized algorithm has an input on which its
-    probability of returning an α-EF1 allocation is at most e^(−Ω(n)). For envy-freeness up to any
-    good (EFX), this probability is at most 1/n! with only n+1 goods, a bound that is optimal within
-    a factor of (n+1)/2. For the maximin share (MMS), this probability is at most 5/6, however small
-    α is. Allowing more removals gives a positive envy-freeness guarantee: allocating each good to a
-    uniformly random agent among those with positive values achieves, with high probability, an
-    approximation factor arbitrarily close to one for envy-freeness up to logarithmically many
-    goods, and logarithmically many goods are necessary for this rule.
+    We study online fair division, where indivisible goods arrive one at a time and must be
+    allocated immediately and irrevocably among n ≥ 2 agents. Against an oblivious adversary that
+    fixes the input in advance, we ask what fairness guarantees randomized online algorithms can
+    achieve. We present the Deficit Allocation (DA) algorithm, which improves the previously known
+    high-probability approximation to proportionality up to one good (PROP1) from
+    inverse-logarithmic to inverse-doubly-logarithmic in n/δ, where δ is the failure probability. DA
+    does not require δ as input. With probability at least 1 − δ, a refined variant achieves an
+    arbitrarily close approximation to proportionality when no single item is too valuable relative
+    to an agent's proportional share; without any restriction on item values, it obtains an
+    arbitrarily close approximation to proportionality up to k goods (PROPk) for k doubly
+    logarithmic in n/δ. For n·2^(−2n) ≤ δ ≤ 1/2, our bounds on the approximation factor and k are
+    asymptotically tight for the stronger fractional benchmark that divides each item equally among
+    the agents who value it positively. We also prove that algorithms that use only which agents
+    value each item positively, but not by how much, cannot improve upon the logarithmic dependence
+    of uniformly random allocation. However, other fairness notions admit weaker guarantees. For
+    envy-freeness up to one good (EF1), every randomized online algorithm has an input on which any
+    positive approximation succeeds with probability at most e^(−Ω(n)). For envy-freeness up to any
+    good (EFX), this probability is at most 1/n! with only n + 1 items, tight within a factor of (n
+    + 1)/2; for the maximin share (MMS), it can be at most 5/6. Finally, allocating each item
+    uniformly among the agents who value it positively gives, with probability at least 1 − δ, an
+    arbitrarily close approximation to envy-freeness up to k goods (EFk) for k logarithmic in n/δ,
+    and this dependence is necessary for this rule.
 
 - id: online-fair-division-budget-constraints
   title: Online Fair Division with Budget Constraints
   authors: [Saar Cohen, Nicholas Teh, Paul W. Goldberg, Michael J. Wooldridge]
+  authorNotes:
+    - { type: equal-contribution, authors: [Saar Cohen, Nicholas Teh] }
   type: conference
   status: to-appear
+  presentation: oral
   year: 2027
   date: 2026-07-25
   venue:
@@ -862,3 +879,78 @@
     defender LoRA adapters over frozen LLMs via multi-turn self-play strengthens both roles:
     attackers become more effective at eliciting harmful responses, while defenders become more
     robust to attack, with improvements also observed on unseen attack objectives.
+
+- id: information-theoretic-query-complexity-llm-ensemble-selection
+  title: Information-Theoretic Query Complexity for LLM Ensemble Selection
+  authors: [Saar Cohen, Nicholas Teh, Michael J. Wooldridge]
+  authorNotes:
+    - { type: equal-contribution, authors: [Saar Cohen, Nicholas Teh] }
+  type: conference
+  status: to-appear
+  year: 2027
+  venue:
+    name: 15th International Conference on Learning Representations
+    acronym: ICLR
+  themes: [safe-principled-ai]
+  topics: [large-language-models, machine-learning]
+  links:
+    openreview: https://openreview.net/forum?id=R7v5pa17hj
+  abstract: >-
+    Selecting an LLM ensemble is fundamentally about complementarity: a model is valuable when it
+    succeeds where others fail. We study how many evaluations are needed to identify the best
+    fixed-size ensemble and show that comparison difficulty is determined entirely by disagreement.
+    Tasks that both ensembles solve or both miss are uninformative; only outcomes on which exactly
+    one succeeds matter. For binary feedback indicating whether each model succeeds, this yields the
+    exact information rate governing reliable comparison and, when all models are evaluated on the
+    same sampled tasks, the exact asymptotic number of sampled tasks required to identify the best
+    ensemble. The same principle extends to model-ranking feedback. Building on this, we develop a
+    greedy procedure that is asymptotically optimal in the number of accepted tasks for identifying
+    the model that best solves tasks missed by the current ensemble. Yet, this greedy decision can
+    require arbitrarily more sampled tasks under full-vector feedback than identifying the best
+    ensemble directly, even when greedy ultimately selects it. Direct identification faces a
+    separate computational limitation: even when the required number of sampled tasks is
+    polynomially bounded, computing the exact best ensemble in time polynomial in that bound and the
+    number of models on every instance would imply NP ⊆ RP. Experiments on published LLM evaluations
+    and a fresh multilingual benchmark are consistent with these predictions. Even with the same
+    overall success gap, ensembles can require substantially different numbers of sampled tasks to
+    distinguish depending on how their successes overlap. Exploiting this complementarity can
+    outperform selection by individual accuracy. Compared with the closest existing method, ours
+    requires less evidence to confirm its choices while achieving similar average ensemble quality.
+    Finally, realistic benchmarks can enable improved ensemble selection while containing too few
+    tasks to confirm the choices with high confidence.
+
+- id: online-learning-social-distance-games-migration-costs
+  title: Online Learning in Social Distance Games with Migration Costs
+  authors: [Saar Cohen, Michael J. Wooldridge, Sarit Kraus]
+  type: conference
+  status: to-appear
+  presentation: oral
+  year: 2027
+  venue:
+    name: Proceedings of the 26th International Conference on Autonomous Agents and Multiagent Systems
+    acronym: AAMAS
+  themes: [collective-decisions, multiagent-learning]
+  topics: [coalition-formation, multi-agent-learning, online-learning, game-theory]
+  abstract: >-
+    Coalition formation is often studied as a static problem: given agents and their preferences,
+    partition them into disjoint coalitions. Yet, participation can vary over time, so the active
+    agents may be unknown when a partition is chosen, and reorganizing coalitions can be costly. We
+    study these challenges in social distance games (SDGs), where agents on a fixed social network
+    prefer socially close peers and each agent's utility is her average inverse distance to other
+    coalition members. Specifically, we present an online learning model of SDGs with migration
+    costs. An oblivious adversary fixes in advance which agents are active in each of T rounds.
+    Before observing the active set, a learner partitions all agents into coalitions of size at most
+    α, the coalition capacity. The learner aims to maximize the social welfare of the active agents
+    while paying a penalty for migrating agents. We relate this welfare objective to the pair value,
+    which sums the contributions of active adjacent agents placed in the same coalition. Our main
+    insight is that pair value upper-bounds welfare and coincides with it whenever each coalition
+    contains at most two active agents. Using this connection to optimize over matchings, we develop
+    LazyMatch, a polynomial-time learner that exploits a shared random lattice to control migration.
+    For every capacity and migration penalty, its expected cumulative welfare minus migration costs
+    is at least a capacity-dependent fraction of the maximum welfare achievable by a fixed partition
+    in hindsight, up to an additive O(√T) loss. At capacity two, LazyMatch is no-regret, and the √T
+    rate is optimal. For every fixed α ≥ 3, a polynomial-time learner using larger coalitions
+    improves the worst-case fraction at the same rate. For every such α, we also prove that the
+    offline problem is NP-hard to approximate within some constant factor, so polynomial-time
+    learners cannot approach a fraction of one unless NP ⊆ RP. Experiments show that LazyMatch's
+    shared lattice substantially reduces migration without a detectable loss in welfare.
